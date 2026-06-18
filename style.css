@@ -1,0 +1,773 @@
+:root {
+    /* Размеры страницы A4 */
+    --page-width: 210mm;
+    --page-height: 297mm;
+    --page-margin-top: 25mm;
+    --page-margin-right: 20mm;
+    --page-margin-bottom: 25mm;
+    --page-margin-left: 30mm;
+
+    /* Шрифты */
+    --font-family: 'Times New Roman', serif;
+    --font-size: 14pt;
+    --line-spacing: 1.5;
+
+    /* Цвета */
+    --bg-primary: #f5f5f5;
+    --bg-secondary: #ffffff;
+    --bg-panel: #fafafa;
+    --border-color: #ddd;
+    --text-primary: #333;
+    --text-secondary: #666;
+    --accent-color: #2196F3;
+    --accent-hover: #1976D2;
+    --selected-border: #2196F3;
+
+    /* Размеры панелей */
+    --panel-width: 300px;
+    --toolbar-height: 50px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-family);
+    font-size: var(--font-size);
+    color: var(--text-primary);
+    background: var(--bg-primary);
+    overflow: hidden;
+    line-height: 1.4;
+}
+
+/* Основной лейаут: 3 колонки */
+
+.app-container {
+    display: grid;
+    grid-template-columns: var(--panel-width) 1fr var(--panel-width);
+    grid-template-rows: 1fr;
+    height: 100vh;
+    gap: 0;
+}
+
+.panel {
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border-color);
+    overflow-y: auto;
+    padding: 20px;
+}
+
+.panel-right {
+    border-right: none;
+    border-left: 1px solid var(--border-color);
+}
+
+.panel h2 {
+    font-size: 18px;
+    margin-bottom: 15px;
+    color: var(--text-primary);
+    border-bottom: 2px solid var(--accent-color);
+    padding-bottom: 8px;
+}
+
+/* Левая панель: палитра блоков */
+
+.block-palette {
+    margin-bottom: 30px;
+}
+
+.palette-item {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 12px;
+    margin-bottom: 8px;
+    cursor: move;
+    transition: all 0.2s;
+    user-select: none;
+}
+
+.palette-item:hover {
+    border-color: var(--accent-color);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.palette-item:active {
+    cursor: grabbing;
+}
+
+.palette-item-title {
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+.palette-item-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+/* Глобальные настройки */
+
+.global-settings .setting-group {
+    margin-bottom: 20px;
+}
+
+.global-settings label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.global-settings input,
+.global-settings select {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.global-settings input:focus,
+.global-settings select:focus {
+    outline: none;
+    border-color: var(--accent-color);
+}
+
+/* Центральная область: холст */
+
+.canvas-area {
+    background: var(--bg-primary);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.canvas-toolbar {
+    height: var(--toolbar-height);
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 10px;
+}
+
+.canvas-toolbar button {
+    padding: 8px 16px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+}
+
+.canvas-toolbar button:hover {
+    background: var(--accent-color);
+    color: white;
+    border-color: var(--accent-color);
+}
+
+.doc-stats {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    user-select: none;
+}
+
+.canvas-scroll {
+    flex: 1;
+    overflow: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+}
+
+.canvas {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--page-gap, 30px);
+    min-width: 100%;
+}
+
+/* Страница (лист A4) */
+
+.page {
+    background: white;
+    width: var(--page-width);
+    min-height: var(--page-height);
+    padding: var(--page-margin-top) var(--page-margin-right) var(--page-margin-bottom) var(--page-margin-left);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Маркер разрыва страницы */
+.page-break-marker {
+    text-align: center;
+    color: #999;
+    font-style: italic;
+    padding: 20px;
+}
+
+/* Блоки на холсте */
+
+.canvas-block {
+    position: relative;
+    margin-bottom: 4px;
+    padding: 12px 12px 12px 40px;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-sizing: border-box;
+}
+
+/* Индикаторы интервалов */
+.spacing-indicator {
+    position: absolute;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: #64B5F6;
+    background: rgba(33, 150, 243, 0.1);
+    border-left: 2px solid rgba(33, 150, 243, 0.25);
+    border-right: 2px solid rgba(33, 150, 243, 0.25);
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+}
+
+.spacing-before {
+    top: 0;
+    border-top: 2px solid rgba(33, 150, 243, 0.25);
+    border-radius: 4px 4px 0 0;
+}
+
+.spacing-after {
+    bottom: 0;
+    border-bottom: 2px solid rgba(33, 150, 243, 0.25);
+    border-radius: 0 0 4px 4px;
+}
+
+.canvas-block:hover {
+    border-color: var(--border-color);
+    background: rgba(33, 150, 243, 0.05);
+}
+
+.canvas-block.selected {
+    border-color: var(--selected-border);
+    background: rgba(33, 150, 243, 0.08);
+}
+
+.canvas-block.drag-over {
+    border-top: 3px solid var(--accent-color);
+}
+
+.canvas-block.dragging {
+    opacity: 0.4;
+    border-style: dashed;
+}
+
+/* Метка типа блока */
+.block-type-label {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    width: 24px;
+    height: 24px;
+    background: #e0e0e0;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: bold;
+    color: #666;
+    pointer-events: none;
+}
+
+.canvas-block.selected .block-type-label {
+    background: var(--accent-color);
+    color: white;
+}
+
+/* Редактируемые элементы на холсте */
+
+.editable-heading {
+    outline: none;
+    padding: 4px;
+    border-radius: 2px;
+    transition: background 0.2s;
+}
+
+.editable-heading:hover {
+    background: rgba(33, 150, 243, 0.1);
+}
+
+.editable-heading:focus {
+    background: rgba(33, 150, 243, 0.15);
+    box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.3);
+}
+
+.editable-paragraph {
+    outline: none;
+    padding: 4px;
+    border-radius: 2px;
+    transition: background 0.2s;
+}
+
+.editable-paragraph:hover {
+    background: rgba(33, 150, 243, 0.1);
+}
+
+.editable-paragraph:focus {
+    background: rgba(33, 150, 243, 0.15);
+    box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.3);
+}
+
+/* Панель форматирования текста */
+.format-toolbar {
+    position: absolute;
+    top: -35px;
+    left: 0;
+    background: #333;
+    border-radius: 4px;
+    padding: 4px;
+    display: flex;
+    gap: 2px;
+    z-index: 100;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+
+.format-toolbar button {
+    background: transparent;
+    border: none;
+    color: white;
+    padding: 6px 10px;
+    cursor: pointer;
+    border-radius: 3px;
+    font-size: 13px;
+    min-width: 32px;
+}
+
+.format-toolbar button:hover {
+    background: rgba(255,255,255,0.2);
+}
+
+.format-separator {
+    width: 1px;
+    background: rgba(255,255,255,0.3);
+    margin: 4px 2px;
+}
+
+.format-toolbar .color-picker {
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    background: transparent;
+    padding: 0;
+}
+
+.format-toolbar .color-picker::-webkit-color-swatch-wrapper {
+    padding: 2px;
+}
+
+.format-toolbar .color-picker::-webkit-color-swatch {
+    border: 1px solid rgba(255,255,255,0.5);
+    border-radius: 2px;
+}
+
+/* Стили для заголовков на холсте */
+.canvas-block h1 {
+    font-size: 24px;
+    margin: 0 0 10px 0;
+}
+
+.canvas-block h2 {
+    font-size: 20px;
+    margin: 0 0 8px 0;
+}
+
+.canvas-block h3 {
+    font-size: 16px;
+    margin: 0 0 6px 0;
+}
+
+.canvas-block p {
+    margin: 0;
+    line-height: var(--line-spacing);
+}
+
+.canvas-block a {
+    color: #2196F3;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.canvas-block a:hover {
+    color: #1976D2;
+}
+
+/* Блок изображения */
+
+.block-image {
+    padding: 10px 0;
+}
+
+.block-image img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+
+.image-placeholder {
+    background: #f5f5f5;
+    border: 2px dashed #ccc;
+    border-radius: 8px;
+    padding: 30px;
+    text-align: center;
+    cursor: pointer;
+    color: #999;
+    transition: all 0.2s;
+}
+
+.image-placeholder:hover {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+    background: rgba(33, 150, 243, 0.05);
+}
+
+.image-caption {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 8px;
+}
+
+/* Блок импорта */
+
+.block-import-placeholder {
+    padding: 10px 0;
+}
+.import-placeholder {
+    background: #f5f5f5;
+    border: 2px dashed #ccc;
+    border-radius: 8px;
+    padding: 30px;
+    text-align: center;
+    cursor: pointer;
+    color: #999;
+    transition: all 0.2s;
+}
+.import-placeholder:hover {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+    background: rgba(33, 150, 243, 0.05);
+}
+.import-placeholder-icon {
+    font-size: 48px;
+    margin-bottom: 10px;
+}
+.import-placeholder-text {
+    font-size: 16px;
+}
+
+/* Блок таблицы */
+
+.block-table {
+    padding: 10px 0;
+}
+
+.table-caption {
+    text-align: center;
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+.editable-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.editable-table.hide-borders td {
+    border: 1px dashed #e0e0e0;
+}
+
+.editable-table td {
+    border: 1px solid var(--border-color);
+    padding: 8px;
+    min-height: 24px;
+    outline: none;
+    transition: background 0.2s;
+}
+
+.editable-table td:hover {
+    background: rgba(33, 150, 243, 0.05);
+}
+
+.editable-table td:focus {
+    background: rgba(33, 150, 243, 0.1);
+    box-shadow: inset 0 0 0 2px rgba(33, 150, 243, 0.3);
+}
+
+/* Кнопки управления таблицей в правой панели */
+.table-size-btn {
+    padding: 8px 12px;
+    font-size: 13px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background: linear-gradient(to bottom, #fff, #f5f5f5);
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+}
+
+.table-size-btn:hover:not(:disabled) {
+    background: linear-gradient(to bottom, #e8f4fd, #d0e8f5);
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+}
+
+.table-size-btn:active:not(:disabled) {
+    background: #c0d8ec;
+    transform: scale(0.97);
+}
+
+.table-size-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.table-size-label {
+    font-size: 12px;
+    color: #666;
+    text-align: center;
+    padding: 6px 0;
+    background: #f5f5f5;
+    border-radius: 4px;
+}
+
+/* Блок формулы */
+
+.block-formula {
+    text-align: center;
+    padding: 15px 0;
+    position: relative;
+}
+
+.formula-caption {
+    text-align: right;
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+.formula-preview {
+    background: #f9f9f9;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 15px 20px;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+}
+
+/* Блок разрыва страницы */
+
+.page-break-block {
+    padding: 20px 0;
+    margin: 10px 0;
+    cursor: default;
+    user-select: none;
+}
+
+.page-break-line {
+    border: none;
+    border-top: 3px dashed #ccc;
+    margin: 0 0 8px 0;
+}
+
+.page-break-text {
+    text-align: center;
+    color: #999;
+    font-size: 12px;
+    font-style: italic;
+}
+
+/* Блок оглавления */
+
+.block-toc {
+    background: #fafafa;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 15px;
+    text-align: center;
+}
+
+.block-toc ol {
+    text-align: left;
+    margin-top: 10px;
+    padding-left: 20px;
+}
+
+.block-toc li {
+    padding: 3px 0;
+    color: var(--text-primary);
+}
+
+/* Блоки колонтитулов (header/footer) */
+
+.block-header,
+.block-footer {
+    border: 2px dashed #ccc;
+    border-radius: 6px;
+    padding: 12px;
+    margin: 8px 0;
+    background: rgba(33, 150, 243, 0.03);
+}
+
+.block-header {
+    border-color: #90CAF9;
+    background: rgba(33, 150, 243, 0.05);
+}
+
+.block-footer {
+    border-color: #A5D6A7;
+    background: rgba(76, 175, 80, 0.05);
+}
+
+.header-footer-label {
+    font-size: 11px;
+    color: #999;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.header-footer-content {
+    outline: none;
+    padding: 6px;
+    border-radius: 3px;
+    font-size: 11px;
+    color: #666;
+    min-height: 24px;
+}
+
+.header-footer-content:hover {
+    background: rgba(33, 150, 243, 0.05);
+}
+
+.header-footer-content:focus {
+    background: rgba(33, 150, 243, 0.1);
+    box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.2);
+}
+
+/* Placeholder для пустого холста */
+.canvas-placeholder {
+    text-align: center;
+    color: var(--text-secondary);
+    padding: 100px 20px;
+    font-size: 16px;
+}
+
+.canvas-placeholder-icon {
+    font-size: 48px;
+    margin-bottom: 20px;
+}
+
+/* Правая панель: свойства */
+
+.properties-content {
+    padding: 10px 0;
+}
+
+.placeholder-text {
+    color: var(--text-secondary);
+    font-style: italic;
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.property-field {
+    margin-bottom: 15px;
+}
+
+.property-field label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.property-field input,
+.property-field textarea,
+.property-field select {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 13px;
+    font-family: inherit;
+}
+
+.property-field textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+.property-field input:focus,
+.property-field textarea:focus,
+.property-field select:focus {
+    outline: none;
+    border-color: var(--accent-color);
+}
+
+/* Скроллбары */
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #999;
+}
+
+
+@media (max-width: 1200px) {
+    :root {
+        --panel-width: 250px;
+    }
+}
